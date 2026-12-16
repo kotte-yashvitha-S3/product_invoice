@@ -34,15 +34,20 @@ def home():
 @app.post("/save",response_model=ProductResponse)
 def saveProduct(product:ProductCreate,db:Session=Depends(get_db)):
     return crud.insertProduct(product,db)
-
 #GET ONE RECORD
-@app.get("/getOne/{id}",response_model=ProductResponse)
-def getProduct(id:int,db:Session=Depends(get_db)):
-    return crud.getOneProduct(id,db)
+@app.get("/getOne/{id}", response_model=ProductResponse)
+def getProduct(id: int, db: Session = Depends(get_db)):
+    product = crud.getOneProduct(id, db)
+    if not product:
+        raise HTTPException(
+            status_code=404,
+            detail="Product not found"
+        )
+    return product
 
 # GET ALL RECORDS
-@app.get("/getAll",response_model=list[ProductResponse])
-def getAll(db:Session=Depends(get_db)):
+@app.get("/getAll", response_model=list[ProductResponse])
+def getAll(db: Session = Depends(get_db)):
     return crud.getAllProducts(db)
 
 
